@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>card-game-prototype-2</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Courier New', monospace;
+        background: #1a1a2e;
+        color: white;
+        overflow: hidden;
+      }
+
+      #app {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .game-container {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        background: #1a1a2e;
+      }
+
+      /* Menu Screen */
+      .menu-screen {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .menu-title {
+        font-size: 48px;
+        font-weight: bold;
+        color: #00ff88;
+        text-shadow: 0 0 20px #00ff88;
+      }
+
+      .menu-button {
+        padding: 15px 40px;
+        font-size: 24px;
+        background: #2d2d44;
+        border: 3px solid #00ff88;
+        color: #00ff88;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: 'Courier New', monospace;
+      }
+
+      .menu-button:hover {
+        background: #00ff88;
+        color: #1a1a2e;
+        transform: scale(1.05);
+      }
+
+      /* Fight Screen */
+      .fight-screen {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      .fight-header {
+        padding: 20px;
+        background: #2d2d44;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .score-display {
+        font-size: 32px;
+        color: #00ff88;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .action-button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background: #3d3d5c;
+        border: 2px solid #00ff88;
+        color: #00ff88;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Courier New', monospace;
+      }
+
+      .action-button:hover {
+        background: #00ff88;
+        color: #1a1a2e;
+      }
+
+      .action-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Card Area */
+      .card-area {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+        position: relative;
+      }
+
+      .hand-container {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .card {
+        width: 120px;
+        height: 180px;
+        background: linear-gradient(145deg, #2d2d44, #1a1a2e);
+        border: 3px solid #444;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 16px rgba(0, 255, 136, 0.3);
+      }
+
+      .card.selected {
+        border-color: #00ff88;
+        transform: translateY(-20px);
+        box-shadow: 0 8px 16px rgba(0, 255, 136, 0.6);
+      }
+
+      .card.gold { border-color: gold; }
+      .card.sword { border-color: cyan; }
+      .card.cup { border-color: darkblue; }
+      .card.stick { border-color: green; }
+
+      .card.selected.gold { border-color: gold; box-shadow: 0 8px 16px rgba(255, 215, 0, 0.6); }
+      .card.selected.sword { border-color: cyan; box-shadow: 0 8px 16px rgba(0, 255, 255, 0.6); }
+      .card.selected.cup { border-color: darkblue; box-shadow: 0 8px 16px rgba(0, 0, 139, 0.6); }
+      .card.selected.stick { border-color: green; box-shadow: 0 8px 16px rgba(0, 128, 0, 0.6); }
+
+      .card-number {
+        font-size: 32px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: auto;
+        margin-bottom: auto;
+      }
+
+      .card-suit {
+        font-size: 14px;
+        text-align: center;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+
+      .card-version {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        font-size: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 2px 5px;
+        border-radius: 3px;
+      }
+
+      .card-enhancement {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        font-size: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 2px 5px;
+        border-radius: 3px;
+      }
+
+      /* Animation Area */
+      .animation-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      .animation-result {
+        background: rgba(0, 0, 0, 0.9);
+        border: 3px solid #00ff88;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        animation: fadeIn 0.3s;
+      }
+
+      .hand-type {
+        font-size: 36px;
+        color: #00ff88;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+      }
+
+      .score-breakdown {
+        font-size: 18px;
+        margin-top: 10px;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      @keyframes playCard {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-100px); }
+        100% { transform: translateY(-50px) scale(0.8); opacity: 0; }
+      }
+
+      .card.playing {
+        animation: playCard 0.5s forwards;
+      }
+
+      /* Popup Styles */
+      .popup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .popup-content {
+        background: #2d2d44;
+        border: 3px solid #00ff88;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 80%;
+        max-height: 80%;
+        overflow-y: auto;
+      }
+
+      .popup-title {
+        font-size: 32px;
+        color: #00ff88;
+        margin-bottom: 20px;
+      }
+
+      .close-button {
+        padding: 10px 20px;
+        background: #00ff88;
+        color: #1a1a2e;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        font-family: 'Courier New', monospace;
+        margin-top: 20px;
+      }
+
+      .deck-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .card {
+          width: 90px;
+          height: 135px;
+        }
+
+        .menu-title {
+          font-size: 32px;
+        }
+
+        .menu-button {
+          font-size: 18px;
+          padding: 10px 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
