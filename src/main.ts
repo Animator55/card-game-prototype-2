@@ -1,5 +1,4 @@
-import type { Card, GameState, Handtypes } from "./types";
-import { defaultDeck } from "./default-data/deck";
+import { HAND_DEFINITIONS, type Card, type GameState, type Handtypes } from "./types";
 import { drawCards, onlyDiscardCards, createInitialGameState } from "./logic/gameLogic";
 import { evaluateHand, playHand, canSelectCard, MAX_CARDS_TO_PLAY } from "./logic/fightSystem";
 
@@ -80,11 +79,23 @@ function renderFight(): string {
     `;
   }
 
+  
+    const cards: Card[] = [];
+    selectedCards.forEach(id => {
+      const card = game.state.playerHand[id];
+      if (card) cards.push(card);
+    });
+    const { type } = evaluateHand(cards, game.player.levels);
+    const baseScore = HAND_DEFINITIONS[type].chips * game.player.levels[type]
+    const multiplier = HAND_DEFINITIONS[type].mult * game.player.levels[type]
+    const prediction = type === 'bluff' ? '' : `${type}: ${baseScore + 'x' + multiplier}`
+
   return `
     <div class="game-container">
       <div class="fight-screen">
         <div class="fight-header">
           <div class="score-display">Score: ${game.state.score}</div>
+          <div class="score-display">${prediction}</div>
           <div class="action-buttons">
             <button class="action-button" data-action="play-hand" ${!canPlay ? 'disabled' : ''}>
               Play Hand (${selectedCards.size}/${MAX_CARDS_TO_PLAY})
